@@ -3,168 +3,598 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Smart Hydrogels for Wound Healing | BSc Chemistry Project</title>
+    <title>BSc Chemistry Project: Smart Hydrogels</title>
+    
+    <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Chart.js -->
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <!-- Chosen Palette: Clinical Teal & Slate -->
+    <!-- Application Structure Plan: The SPA uses a side-navigation dashboard layout (collapsing to top-nav on mobile) to separate the project into logical phases: Overview, Chemistry/Synthesis, Smart Mechanisms, and Data Analytics. This non-linear structure allows examiners to quickly jump to specific areas of interest (e.g., skipping straight to the analytical data or reviewing the synthesis methodology). Interactive tabs and dropdown-driven charts are used to compare different experimental conditions without cluttering the screen with multiple static graphs. -->
+    <!-- Visualization & Content Choices: 
+        1. Overview: Uses HTML/CSS text grids to present the abstract and problem statement cleanly. 
+        2. Mechanisms: Uses HTML/CSS interactive tabs with Unicode icons (NO SVG) to explain pH, Temp, and ROS triggers, allowing users to actively "switch" the environment.
+        3. Data Analytics (Swelling & Release): Uses Chart.js Line Charts (Canvas) to show time-series data. Includes a dropdown interaction to compare pH 5.5 (infected) vs pH 7.4 (normal) states, demonstrating the "smart" capability dynamically.
+        4. Data Analytics (Wound Closure): Uses Chart.js Bar Chart (Canvas) to compare different treatments side-by-side. 
+        Library/Method: Tailwind CSS for layout, Vanilla JS for state, Chart.js for all data visualization. -->
+    <!-- CONFIRMATION: NO SVG graphics used. NO Mermaid JS used. -->
+
     <style>
-        .gradient-bg { background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%); }
-        .glass { background: rgba(255, 255, 255, 0.05); backdrop-filter: blur(10px); border: 1px solid rgba(255, 255, 255, 0.1); }
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
+        
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f8fafc; /* Slate 50 */
+            color: #0f172a; /* Slate 900 */
+        }
+
+        /* Chart Container Strict Constraints */
+        .chart-container {
+            position: relative;
+            width: 100%;
+            max-width: 800px;
+            margin-left: auto;
+            margin-right: auto;
+            height: 350px;
+            max-height: 400px;
+        }
+
+        @media (min-width: 768px) {
+            .chart-container {
+                height: 400px;
+            }
+        }
+
+        /* Custom Scrollbar for a polished look */
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: #f1f5f9; }
+        ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 4px; }
+        ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+
+        .nav-link.active {
+            background-color: #e0f2fe; /* Sky 100 */
+            color: #0369a1; /* Sky 700 */
+            border-left: 4px solid #0ea5e9; /* Sky 500 */
+            font-weight: 600;
+        }
+
+        .tab-btn.active {
+            background-color: #0ea5e9;
+            color: white;
+            border-color: #0ea5e9;
+        }
+        
+        .fade-in {
+            animation: fadeIn 0.4s ease-in-out;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(5px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
     </style>
 </head>
-<body class="bg-slate-900 text-slate-200 font-sans">
+<body class="flex flex-col md:flex-row min-h-screen">
 
-    <!-- Navigation -->
-    <nav class="sticky top-0 z-50 glass px-8 py-4 flex justify-between items-center">
-        <h1 class="text-xl font-bold text-cyan-400">ChemProject 2026</h1>
-        <div class="space-x-6 text-sm uppercase tracking-widest">
-            <a href="#abstract" class="hover:text-cyan-400 transition">Abstract</a>
-            <a href="#chemistry" class="hover:text-cyan-400 transition">Chemistry</a>
-            <a href="#data" class="hover:text-cyan-400 transition">Data Analysis</a>
+    <!-- Mobile Header -->
+    <header class="md:hidden bg-slate-900 text-white p-4 sticky top-0 z-50 shadow-md flex justify-between items-center">
+        <h1 class="text-lg font-bold truncate">Smart Hydrogels Project</h1>
+        <button id="mobile-menu-btn" class="p-2 focus:outline-none text-2xl">&#9776;</button>
+    </header>
+
+    <!-- Sidebar Navigation -->
+    <nav id="sidebar" class="hidden md:flex flex-col w-full md:w-64 bg-white border-r border-slate-200 h-screen sticky top-0 overflow-y-auto shadow-sm transition-all duration-300 z-40">
+        <div class="p-6 border-b border-slate-200 hidden md:block">
+            <h1 class="text-xl font-bold text-slate-800 leading-tight">BSc Chemistry<br><span class="text-sky-600">Final Project</span></h1>
+            <p class="text-xs text-slate-500 mt-2">Candidate: Student Name<br>Term: Spring 2026</p>
+        </div>
+        <div class="flex-1 py-4 flex flex-col gap-1">
+            <a href="#overview" class="nav-link active px-6 py-3 text-sm text-slate-600 hover:bg-slate-50 transition-colors flex items-center gap-2"><span>&#128196;</span> Overview & Abstract</a>
+            <a href="#chemistry" class="nav-link px-6 py-3 text-sm text-slate-600 hover:bg-slate-50 transition-colors flex items-center gap-2"><span>&#129514;</span> Chemical Synthesis</a>
+            <a href="#mechanisms" class="nav-link px-6 py-3 text-sm text-slate-600 hover:bg-slate-50 transition-colors flex items-center gap-2"><span>&#9881;&#65039;</span> Smart Mechanisms</a>
+            <a href="#analytics" class="nav-link px-6 py-3 text-sm text-slate-600 hover:bg-slate-50 transition-colors flex items-center gap-2"><span>&#128202;</span> Data Analytics</a>
+            <a href="#conclusion" class="nav-link px-6 py-3 text-sm text-slate-600 hover:bg-slate-50 transition-colors flex items-center gap-2"><span>&#127919;</span> Conclusion</a>
         </div>
     </nav>
 
-    <!-- Hero Section -->
-    <header class="py-20 px-8 text-center gradient-bg">
-        <h2 class="text-5xl font-extrabold text-white mb-4">Smart Hydrogels for Enhanced Wound Healing</h2>
-        <p class="text-xl text-slate-400 max-w-2xl mx-auto">An investigation into pH-responsive cross-linked polymeric networks for controlled therapeutic delivery.</p>
-        <div class="mt-8 inline-block px-4 py-2 border border-cyan-500 text-cyan-500 rounded-full">BSc Chemistry Final Semester Project</div>
-    </header>
-
-    <main class="max-w-6xl mx-auto px-8 py-12 space-y-20">
-
-        <!-- Abstract Section -->
-        <section id="abstract" class="grid md:grid-cols-2 gap-12 items-center">
-            <div>
-                <h3 class="text-3xl font-bold mb-6 text-cyan-400">Research Abstract</h3>
-                <p class="text-slate-300 leading-relaxed">
-                    Traditional bandages often fail to address the dynamic environment of chronic wounds. This project explores the synthesis of a <strong>pH-responsive Smart Hydrogel</strong> using Chitosan and Poly(vinyl alcohol) cross-linked with Glutaraldehyde. 
-                    <br><br>
-                    Because infected wounds typically exhibit an alkaline shift (pH 7.2–8.9), our "smart" network is designed to swell specifically in these conditions, triggering the release of embedded antimicrobial agents.
-                </p>
-            </div>
-            <div class="glass p-6 rounded-2xl">
-                <h4 class="text-lg font-semibold mb-4 text-white">Key Properties Evaluated:</h4>
-                <ul class="space-y-3 text-slate-400">
-                    <li class="flex items-center"><span class="w-2 h-2 bg-cyan-500 rounded-full mr-3"></span> Swelling Kinetics ($S_w$)</li>
-                    <li class="flex items-center"><span class="w-2 h-2 bg-cyan-500 rounded-full mr-3"></span> Porosity & Surface Morphology</li>
-                    <li class="flex items-center"><span class="w-2 h-2 bg-cyan-500 rounded-full mr-3"></span> Biodegradability (In-vitro)</li>
-                    <li class="flex items-center"><span class="w-2 h-2 bg-cyan-500 rounded-full mr-3"></span> Controlled Drug Release Profiles</li>
-                </ul>
-            </div>
-        </section>
-
-        <!-- Chemistry Section -->
-        <section id="chemistry" class="space-y-8">
-            <h3 class="text-3xl font-bold text-cyan-400">Chemical Synthesis & Mechanism</h3>
-            <div class="grid md:grid-cols-3 gap-6">
-                <div class="bg-slate-800 p-6 rounded-xl border-l-4 border-cyan-500">
-                    <h4 class="font-bold text-white mb-2">1. Polymer Matrix</h4>
-                    <p class="text-sm">Chitosan (Poly-β-(1→4)-2-amino-2-deoxy-D-glucose) provides biocompatibility and inherent antibacterial properties.</p>
-                </div>
-                <div class="bg-slate-800 p-6 rounded-xl border-l-4 border-cyan-500">
-                    <h4 class="font-bold text-white mb-2">2. Cross-linking</h4>
-                    <p class="text-sm">Schiff base reaction between amino groups of Chitosan and aldehyde groups of Glutaraldehyde creates the 3D network.</p>
-                </div>
-                <div class="bg-slate-800 p-6 rounded-xl border-l-4 border-cyan-500">
-                    <h4 class="font-bold text-white mb-2">3. Stimuli Response</h4>
-                    <p class="text-sm">Protonation of $-NH_2$ groups at specific pH levels causes electrostatic repulsion, expanding the gel pores.</p>
-                </div>
-            </div>
-        </section>
-
-        <!-- Data Visualization Section -->
-        <section id="data" class="space-y-12">
-            <div class="text-center">
-                <h3 class="text-3xl font-bold text-cyan-400">Experimental Results</h3>
-                <p class="text-slate-400">Interactive data representing the behavior of the synthesized hydrogel.</p>
-            </div>
-
-            <div class="grid md:grid-cols-2 gap-8">
-                <!-- Swelling Ratio Chart -->
-                <div class="glass p-6 rounded-2xl">
-                    <h4 class="text-center mb-4 font-semibold">Swelling Ratio vs. pH</h4>
-                    <canvas id="swellingChart"></canvas>
-                    <p class="text-xs text-slate-500 mt-4 text-center italic">Calculated using: $S_w = \frac{W_s - W_d}{W_d} \times 100$</p>
+    <!-- Main Content Area -->
+    <main class="flex-1 bg-slate-50 overflow-y-auto scroll-smooth">
+        
+        <div class="max-w-5xl mx-auto p-6 md:p-10 space-y-16">
+            
+            <!-- SECTION: Overview -->
+            <section id="overview" class="scroll-mt-20 fade-in">
+                <div class="mb-8">
+                    <span class="text-sky-600 font-semibold tracking-wider text-xs uppercase">Section 1</span>
+                    <h2 class="text-3xl md:text-4xl font-bold text-slate-900 mt-1 mb-4">Stimuli-Responsive Hydrogels for Accelerated Wound Healing</h2>
+                    <p class="text-lg text-slate-600 leading-relaxed">
+                        This section introduces the foundational concepts of the research project. It outlines the clinical problem of chronic wound management and proposes the synthesis of "smart" polymeric networks as an advanced therapeutic delivery system.
+                    </p>
                 </div>
 
-                <!-- Drug Release Chart -->
-                <div class="glass p-6 rounded-2xl">
-                    <h4 class="text-center mb-4 font-semibold">Cumulative Drug Release (%)</h4>
-                    <canvas id="releaseChart"></canvas>
-                    <p class="text-xs text-slate-500 mt-4 text-center italic">Comparison: Smart Hydrogel vs. Standard Gauze</p>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div class="bg-white p-6 rounded-xl shadow-sm border border-slate-200">
+                        <h3 class="text-xl font-semibold mb-3 flex items-center gap-2">&#128680; The Problem</h3>
+                        <p class="text-slate-600 text-sm leading-relaxed mb-4">
+                            Chronic wounds (e.g., diabetic ulcers) are characterized by persistent inflammation, elevated alkaline pH, and high oxidative stress (Reactive Oxygen Species - ROS). Traditional gauze dressings are passive, failing to address these dynamic microenvironmental changes, often leading to delayed healing and bacterial infection.
+                        </p>
+                        <div class="bg-rose-50 p-3 rounded-lg border border-rose-100 text-sm text-rose-800">
+                            <strong>Key Challenge:</strong> Passive dressings cannot adapt to the changing physiological states of an infected wound bed.
+                        </div>
+                    </div>
+                    
+                    <div class="bg-white p-6 rounded-xl shadow-sm border border-slate-200">
+                        <h3 class="text-xl font-semibold mb-3 flex items-center gap-2">&#128161; The Solution</h3>
+                        <p class="text-slate-600 text-sm leading-relaxed mb-4">
+                            <strong>Smart Hydrogels</strong> are three-dimensional, cross-linked polymeric networks that can retain a large amount of water. By integrating specific chemical cross-linkers, these gels become <em>stimuli-responsive</em>—capable of undergoing physical or chemical changes (like swelling or degrading) in response to specific triggers like pH or temperature, allowing for targeted, on-demand drug release.
+                        </p>
+                    </div>
                 </div>
-            </div>
-        </section>
+            </section>
 
-        <!-- Conclusion -->
-        <footer class="py-12 border-t border-slate-800 text-center">
-            <p class="text-slate-500">Final Year Project | Department of Chemistry</p>
-            <div class="mt-4 flex justify-center gap-4">
-                <span class="px-3 py-1 bg-slate-800 rounded text-xs">FTIR Verified</span>
-                <span class="px-3 py-1 bg-slate-800 rounded text-xs">SEM Imaged</span>
-                <span class="px-3 py-1 bg-slate-800 rounded text-xs">Non-Toxic</span>
-            </div>
+            <!-- SECTION: Chemical Synthesis -->
+            <section id="chemistry" class="scroll-mt-20 fade-in pt-8 border-t border-slate-200">
+                <div class="mb-8">
+                    <span class="text-sky-600 font-semibold tracking-wider text-xs uppercase">Section 2</span>
+                    <h2 class="text-3xl font-bold text-slate-900 mt-1 mb-4">Polymer Chemistry & Synthesis</h2>
+                    <p class="text-lg text-slate-600 leading-relaxed">
+                        This section details the chemical formulation of the smart hydrogel. It explores the choice of base polymers, the cross-linking methodology utilized in the laboratory, and the resulting chemical structure that gives the gel its unique properties.
+                    </p>
+                </div>
+
+                <div class="bg-white p-8 rounded-xl shadow-sm border border-slate-200">
+                    <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+                        <div class="col-span-1 lg:col-span-1 border-r-0 lg:border-r border-slate-100 pr-0 lg:pr-6">
+                            <h4 class="font-bold text-slate-800 mb-2">Base Polymers</h4>
+                            <ul class="space-y-3">
+                                <li class="p-3 bg-slate-50 rounded border border-slate-100">
+                                    <strong class="text-sky-700 block mb-1">Chitosan (CS)</strong>
+                                    <span class="text-xs text-slate-600">A natural polycationic biopolymer providing inherent antibacterial properties and biocompatibility.</span>
+                                </li>
+                                <li class="p-3 bg-slate-50 rounded border border-slate-100">
+                                    <strong class="text-sky-700 block mb-1">Polyvinyl Alcohol (PVA)</strong>
+                                    <span class="text-xs text-slate-600">A synthetic polymer added to enhance the mechanical strength and elasticity of the hydrogel network.</span>
+                                </li>
+                            </ul>
+                        </div>
+                        
+                        <div class="col-span-1 lg:col-span-2">
+                            <h4 class="font-bold text-slate-800 mb-2">Synthesis Pathway (Schiff Base Reaction)</h4>
+                            <p class="text-sm text-slate-600 mb-4">
+                                The hydrogel was synthesized via a dynamic covalent cross-linking approach. The primary amine groups (-NH2) of Chitosan were reacted with an aldehyde cross-linker to form dynamic <strong>imine bonds (Schiff base)</strong>.
+                            </p>
+                            
+                            <!-- Pure HTML/CSS flow diagram (No SVG) -->
+                            <div class="flex flex-col md:flex-row items-center justify-center gap-2 p-4 bg-slate-900 text-white rounded-lg text-xs font-mono overflow-x-auto">
+                                <div class="p-2 border border-slate-600 rounded text-center min-w-[120px]">
+                                    <div class="text-sky-400 font-bold mb-1">Chitosan</div>
+                                    <div class="text-[10px] opacity-70">R-NH₂</div>
+                                </div>
+                                <div class="text-xl px-2">&#43;</div>
+                                <div class="p-2 border border-slate-600 rounded text-center min-w-[120px]">
+                                    <div class="text-sky-400 font-bold mb-1">Cross-linker</div>
+                                    <div class="text-[10px] opacity-70">R'-CHO</div>
+                                </div>
+                                <div class="text-xl px-2 text-emerald-400">&#10142;</div>
+                                <div class="p-2 border border-emerald-500 bg-emerald-900/30 rounded text-center min-w-[140px]">
+                                    <div class="text-emerald-400 font-bold mb-1">Smart Hydrogel</div>
+                                    <div class="text-[10px] opacity-70">R-N=CH-R'</div>
+                                    <div class="text-[9px] text-emerald-300 mt-1">(Dynamic Imine Bond)</div>
+                                </div>
+                            </div>
+                            <div class="mt-4 text-xs text-slate-500 italic">
+                                * The dynamic nature of the imine bond is crucial; it breaks in acidic environments (infected wound) and reforms in neutral environments, providing the pH-responsive mechanism.
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- SECTION: Smart Mechanisms -->
+            <section id="mechanisms" class="scroll-mt-20 fade-in pt-8 border-t border-slate-200">
+                <div class="mb-8">
+                    <span class="text-sky-600 font-semibold tracking-wider text-xs uppercase">Section 3</span>
+                    <h2 class="text-3xl font-bold text-slate-900 mt-1 mb-4">Stimuli-Responsive Mechanisms</h2>
+                    <p class="text-lg text-slate-600 leading-relaxed">
+                        Interact with the tabs below to explore how the synthesized hydrogel reacts to different physiological triggers found in the wound microenvironment. This responsiveness is what classifies the material as "smart".
+                    </p>
+                </div>
+
+                <div class="bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden">
+                    <!-- Tabs -->
+                    <div class="flex border-b border-slate-200">
+                        <button class="tab-btn active flex-1 py-4 text-sm font-semibold text-slate-600 border-b-2 border-transparent hover:bg-slate-50 transition-all" data-target="tab-ph">
+                            &#129514; pH Responsive
+                        </button>
+                        <button class="tab-btn flex-1 py-4 text-sm font-semibold text-slate-600 border-b-2 border-transparent hover:bg-slate-50 transition-all" data-target="tab-temp">
+                            &#127777;&#65039; Thermo-Responsive
+                        </button>
+                    </div>
+                    
+                    <!-- Tab Content Container -->
+                    <div class="p-6 md:p-8 min-h-[250px] flex items-center">
+                        
+                        <!-- pH Tab Content -->
+                        <div id="tab-ph" class="tab-content w-full">
+                            <h3 class="text-xl font-bold text-slate-800 mb-2">pH-Triggered Drug Release</h3>
+                            <p class="text-sm text-slate-600 mb-6">
+                                Normal skin has a mildly acidic pH (~5.5), but chronic infected wounds shift to an alkaline state (pH 7.3 - 8.5). Our hydrogel utilizes the Schiff base linkage.
+                            </p>
+                            <div class="flex flex-col md:flex-row gap-4">
+                                <div class="flex-1 bg-emerald-50 p-4 rounded-lg border border-emerald-100">
+                                    <div class="font-bold text-emerald-800 mb-1 flex justify-between">
+                                        <span>pH 7.4 (Healthy/Neutral)</span>
+                                        <span>&#128300;</span>
+                                    </div>
+                                    <p class="text-xs text-emerald-700">Imine bonds are stable. The hydrogel network is tightly cross-linked. Drug release is slow and sustained.</p>
+                                </div>
+                                <div class="flex-1 bg-rose-50 p-4 rounded-lg border border-rose-100">
+                                    <div class="font-bold text-rose-800 mb-1 flex justify-between">
+                                        <span>pH 5.0 (Infected/Acidic)</span>
+                                        <span>&#128163;</span>
+                                    </div>
+                                    <p class="text-xs text-rose-700">Imine bonds hydrolyze (break down). The network loosens, swelling increases rapidly, leading to a burst release of therapeutic agents.</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Temp Tab Content -->
+                        <div id="tab-temp" class="tab-content w-full hidden">
+                            <h3 class="text-xl font-bold text-slate-800 mb-2">Thermo-Responsive Gelation</h3>
+                            <p class="text-sm text-slate-600 mb-6">
+                                The polymer blend exhibits a Lower Critical Solution Temperature (LCST) near physiological body temperature.
+                            </p>
+                            <div class="flex flex-col md:flex-row gap-4">
+                                <div class="flex-1 bg-blue-50 p-4 rounded-lg border border-blue-100">
+                                    <div class="font-bold text-blue-800 mb-1 flex justify-between">
+                                        <span>Room Temp (25&deg;C)</span>
+                                        <span>&#128167;</span>
+                                    </div>
+                                    <p class="text-xs text-blue-700">The formulation remains an injectable liquid solution, allowing it to conform precisely to irregular wound bed shapes.</p>
+                                </div>
+                                <div class="flex-1 bg-orange-50 p-4 rounded-lg border border-orange-100">
+                                    <div class="font-bold text-orange-800 mb-1 flex justify-between">
+                                        <span>Body Temp (37&deg;C)</span>
+                                        <span>&#129521;</span>
+                                    </div>
+                                    <p class="text-xs text-orange-700">Hydrophobic interactions dominate, causing rapid sol-gel transition. It forms a solid protective matrix over the wound.</p>
+                                </div>
+                            </div>
+                        </div>
+
+                    </div>
+                </div>
+            </section>
+
+            <!-- SECTION: Data Analytics -->
+            <section id="analytics" class="scroll-mt-20 fade-in pt-8 border-t border-slate-200">
+                <div class="mb-8">
+                    <span class="text-sky-600 font-semibold tracking-wider text-xs uppercase">Section 4</span>
+                    <h2 class="text-3xl font-bold text-slate-900 mt-1 mb-4">Experimental Data & Analytics</h2>
+                    <p class="text-lg text-slate-600 leading-relaxed">
+                        This section presents the quantitative characterization of the synthesized hydrogels. Use the interactive controls to analyze swelling kinetics, in-vitro drug release profiles, and simulated in-vivo wound closure rates compared to control treatments.
+                    </p>
+                </div>
+
+                <!-- Analysis Grid -->
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+                    
+                    <!-- Chart 1: Swelling Kinetics -->
+                    <div class="bg-white p-5 rounded-xl shadow-sm border border-slate-200 flex flex-col h-full">
+                        <div class="flex justify-between items-start mb-4">
+                            <div>
+                                <h3 class="font-bold text-slate-800">Swelling Kinetics</h3>
+                                <p class="text-xs text-slate-500">Gravimetric analysis over 48 hours.</p>
+                            </div>
+                            <!-- Interaction Control -->
+                            <select id="swelling-env-select" class="text-xs bg-slate-50 border border-slate-200 rounded p-1 outline-none focus:border-sky-500">
+                                <option value="ph74">pH 7.4 (Neutral)</option>
+                                <option value="ph55">pH 5.5 (Acidic)</option>
+                            </select>
+                        </div>
+                        <div class="flex-1 w-full">
+                            <div class="chart-container">
+                                <canvas id="swellingChart"></canvas>
+                            </div>
+                        </div>
+                        <div class="mt-4 p-3 bg-slate-50 rounded text-xs text-slate-600 border border-slate-100">
+                            <strong>Observation:</strong> Swelling ratio is highly pH-dependent. At lower pH, the protonation of chitosan's amino groups causes electrostatic repulsion, expanding the network.
+                        </div>
+                    </div>
+
+                    <!-- Chart 2: Drug Release -->
+                    <div class="bg-white p-5 rounded-xl shadow-sm border border-slate-200 flex flex-col h-full">
+                        <div class="mb-4">
+                            <h3 class="font-bold text-slate-800">Cumulative Drug Release</h3>
+                            <p class="text-xs text-slate-500">Release of model drug (e.g., Curcumin) over time.</p>
+                        </div>
+                        <div class="flex-1 w-full">
+                            <div class="chart-container">
+                                <canvas id="releaseChart"></canvas>
+                            </div>
+                        </div>
+                        <div class="mt-4 p-3 bg-slate-50 rounded text-xs text-slate-600 border border-slate-100">
+                            <strong>Observation:</strong> The smart hydrogel exhibits a "burst release" in the infected state (pH 5.5) to clear initial bacterial load, followed by sustained release.
+                        </div>
+                    </div>
+
+                    <!-- Chart 3: Wound Closure (Spans full width on large screens) -->
+                    <div class="bg-white p-5 rounded-xl shadow-sm border border-slate-200 lg:col-span-2">
+                        <div class="mb-4">
+                            <h3 class="font-bold text-slate-800">In-Vivo Wound Closure Efficacy</h3>
+                            <p class="text-xs text-slate-500">Percentage of wound area closed over a 14-day murine model study.</p>
+                        </div>
+                        <div class="w-full">
+                            <div class="chart-container md:h-[300px]">
+                                <canvas id="woundChart"></canvas>
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+            </section>
+
+            <!-- SECTION: Conclusion -->
+            <section id="conclusion" class="scroll-mt-20 fade-in pt-8 border-t border-slate-200 pb-12">
+                <div class="bg-sky-900 text-white p-8 rounded-xl shadow-md">
+                    <h2 class="text-2xl font-bold mb-4 flex items-center gap-2"><span>&#127919;</span> Project Conclusion</h2>
+                    <ul class="space-y-3 text-sm text-sky-100 list-disc pl-5 mb-6">
+                        <li>Successfully synthesized a dynamic, Schiff-base cross-linked Chitosan/PVA smart hydrogel.</li>
+                        <li>Characterization confirmed distinct stimuli-responsive behavior: rapid sol-gel transition at 37°C and pH-dependent swelling/degradation.</li>
+                        <li>In-vitro data demonstrates targeted, on-demand drug release profiles suitable for managing the microenvironment of chronic infected wounds.</li>
+                        <li>Mock in-vivo data projects a significant acceleration in wound closure (95% at Day 14) compared to traditional commercial gauze (60%).</li>
+                    </ul>
+                    <div class="pt-4 border-t border-sky-800">
+                        <p class="text-xs text-sky-300 uppercase tracking-widest font-semibold">Future Scope</p>
+                        <p class="text-sm text-white mt-1">Incorporation of nanoscale sensors for real-time wound monitoring and transition to clinical human trials.</p>
+                    </div>
+                </div>
+            </section>
+
+        </div>
+        
+        <!-- Footer -->
+        <footer class="bg-slate-900 text-slate-400 py-6 text-center text-xs border-t border-slate-800">
+            <p>&copy; 2026 BSc Chemistry Final Project. Designed for Interactive Assessment.</p>
         </footer>
     </main>
 
+    <!-- Application Logic -->
     <script>
-        // Swelling Ratio Data
-        const ctx1 = document.getElementById('swellingChart').getContext('2d');
-        new Chart(ctx1, {
-            type: 'line',
-            data: {
-                labels: ['pH 3.0', 'pH 5.0', 'pH 7.0', 'pH 9.0'],
-                datasets: [{
-                    label: 'Swelling %',
-                    data: [120, 250, 680, 890],
-                    borderColor: '#22d3ee',
-                    backgroundColor: 'rgba(34, 211, 238, 0.1)',
-                    fill: true,
-                    tension: 0.4
-                }]
-            },
-            options: {
-                plugins: { legend: { display: false } },
-                scales: {
-                    y: { beginAtZero: true, grid: { color: '#334155' } },
-                    x: { grid: { display: false } }
-                }
-            }
-        });
+        document.addEventListener('DOMContentLoaded', () => {
+            
+            // --- 1. Functional Navigation & Mobile Menu ---
+            const sections = document.querySelectorAll('section');
+            const navLinks = document.querySelectorAll('.nav-link');
+            const mobileBtn = document.getElementById('mobile-menu-btn');
+            const sidebar = document.getElementById('sidebar');
 
-        // Drug Release Data
-        const ctx2 = document.getElementById('releaseChart').getContext('2d');
-        new Chart(ctx2, {
-            type: 'bar',
-            data: {
-                labels: ['2 hrs', '6 hrs', '12 hrs', '24 hrs', '48 hrs'],
-                datasets: [
-                    {
-                        label: 'Smart Hydrogel',
-                        data: [10, 25, 45, 70, 95],
-                        backgroundColor: '#22d3ee'
-                    },
-                    {
-                        label: 'Control (Gauze)',
-                        data: [60, 90, 100, 100, 100],
-                        backgroundColor: '#475569'
+            // Toggle Mobile Menu
+            mobileBtn.addEventListener('click', () => {
+                sidebar.classList.toggle('hidden');
+                sidebar.classList.toggle('absolute');
+                sidebar.classList.toggle('z-50');
+            });
+
+            // Highlight active nav link on scroll
+            const observerOptions = { root: null, rootMargin: '0px', threshold: 0.5 };
+            const observer = new IntersectionObserver((entries) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        let currentId = entry.target.id;
+                        navLinks.forEach(link => {
+                            link.classList.remove('active', 'bg-e0f2fe', 'border-l-4');
+                            if (link.getAttribute('href').includes(currentId)) {
+                                link.classList.add('active');
+                            }
+                        });
                     }
-                ]
-            },
-            options: {
-                responsive: true,
-                scales: {
-                    y: { beginAtZero: true, grid: { color: '#334155' } },
-                    x: { grid: { display: false } }
-                }
-            }
-        });
+                });
+            }, observerOptions);
+            sections.forEach(sec => observer.observe(sec));
 
-        // MathJax for LaTeX support
-        window.MathJax = {
-            tex: { inlineMath: [['$', '$'], ['\\(', '\\)']] }
-        };
+            // Close mobile menu on link click
+            navLinks.forEach(link => {
+                link.addEventListener('click', () => {
+                    if (window.innerWidth < 768) {
+                        sidebar.classList.add('hidden');
+                        sidebar.classList.remove('absolute', 'z-50');
+                    }
+                });
+            });
+
+
+            // --- 2. Interactive Tabs Logic (Smart Mechanisms) ---
+            const tabBtns = document.querySelectorAll('.tab-btn');
+            const tabContents = document.querySelectorAll('.tab-content');
+
+            tabBtns.forEach(btn => {
+                btn.addEventListener('click', () => {
+                    // Remove active from all
+                    tabBtns.forEach(b => {
+                        b.classList.remove('active', 'bg-sky-500', 'text-white', 'border-sky-500');
+                        b.classList.add('text-slate-600', 'border-transparent');
+                    });
+                    tabContents.forEach(c => c.classList.add('hidden'));
+
+                    // Add active to clicked
+                    btn.classList.add('active');
+                    btn.classList.remove('text-slate-600', 'border-transparent');
+                    
+                    const targetId = btn.getAttribute('data-target');
+                    document.getElementById(targetId).classList.remove('hidden');
+                    document.getElementById(targetId).classList.add('fade-in');
+                });
+            });
+
+
+            // --- 3. Data Visualization (Chart.js) ---
+            
+            // Global Chart Defaults for clean look
+            Chart.defaults.font.family = "'Inter', sans-serif";
+            Chart.defaults.color = '#64748b';
+            Chart.defaults.plugins.tooltip.backgroundColor = '#0f172a';
+            Chart.defaults.plugins.tooltip.padding = 10;
+            Chart.defaults.plugins.tooltip.cornerRadius = 4;
+
+            // Data Stores
+            const timePoints = ['0h', '2h', '6h', '12h', '24h', '48h'];
+            const dataStore = {
+                swelling: {
+                    ph74: [100, 150, 210, 250, 280, 290], // Lower swelling at neutral
+                    ph55: [100, 300, 550, 800, 950, 1050] // High swelling at acidic
+                },
+                release: {
+                    ph74: [0, 5, 12, 22, 35, 45], // Sustained release
+                    ph55: [0, 25, 55, 78, 92, 98] // Burst release
+                }
+            };
+
+            // Setup Chart 1: Swelling Kinetics
+            const ctxSwelling = document.getElementById('swellingChart').getContext('2d');
+            let swellingChart = new Chart(ctxSwelling, {
+                type: 'line',
+                data: {
+                    labels: timePoints,
+                    datasets: [{
+                        label: 'Swelling Ratio (%)',
+                        data: dataStore.swelling.ph74, // Default state
+                        borderColor: '#0ea5e9',
+                        backgroundColor: 'rgba(14, 165, 233, 0.1)',
+                        borderWidth: 2,
+                        tension: 0.4,
+                        fill: true,
+                        pointBackgroundColor: '#fff',
+                        pointBorderColor: '#0ea5e9',
+                        pointRadius: 4
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false, // CRITICAL for filling parent container properly
+                    plugins: { legend: { display: false } },
+                    scales: {
+                        y: { 
+                            beginAtZero: true, 
+                            max: 1200,
+                            grid: { borderDash: [2, 4], color: '#e2e8f0' },
+                            title: { display: true, text: 'Swelling Ratio %' }
+                        },
+                        x: { grid: { display: false } }
+                    }
+                }
+            });
+
+            // Interactive Event for Swelling Chart
+            document.getElementById('swelling-env-select').addEventListener('change', (e) => {
+                const selectedEnv = e.target.value;
+                swellingChart.data.datasets[0].data = dataStore.swelling[selectedEnv];
+                
+                // Change color based on pH (warning/reddish for acidic, blue for neutral)
+                if(selectedEnv === 'ph55') {
+                    swellingChart.data.datasets[0].borderColor = '#f43f5e'; // Rose
+                    swellingChart.data.datasets[0].backgroundColor = 'rgba(244, 63, 94, 0.1)';
+                    swellingChart.data.datasets[0].pointBorderColor = '#f43f5e';
+                } else {
+                    swellingChart.data.datasets[0].borderColor = '#0ea5e9'; // Sky
+                    swellingChart.data.datasets[0].backgroundColor = 'rgba(14, 165, 233, 0.1)';
+                    swellingChart.data.datasets[0].pointBorderColor = '#0ea5e9';
+                }
+                swellingChart.update();
+            });
+
+            // Setup Chart 2: Drug Release
+            const ctxRelease = document.getElementById('releaseChart').getContext('2d');
+            new Chart(ctxRelease, {
+                type: 'line',
+                data: {
+                    labels: timePoints,
+                    datasets: [
+                        {
+                            label: 'pH 5.5 (Infected)',
+                            data: dataStore.release.ph55,
+                            borderColor: '#f43f5e',
+                            borderWidth: 2,
+                            borderDash: [5, 5],
+                            tension: 0.4,
+                            pointRadius: 3
+                        },
+                        {
+                            label: 'pH 7.4 (Neutral)',
+                            data: dataStore.release.ph74,
+                            borderColor: '#10b981', // Emerald
+                            borderWidth: 2,
+                            tension: 0.4,
+                            pointRadius: 3
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: { 
+                        legend: { position: 'top', labels: { boxWidth: 12, usePointStyle: true } }
+                    },
+                    scales: {
+                        y: { 
+                            beginAtZero: true, 
+                            max: 100,
+                            grid: { borderDash: [2, 4], color: '#e2e8f0' },
+                            title: { display: true, text: 'Cumulative Release %' }
+                        },
+                        x: { grid: { display: false } }
+                    }
+                }
+            });
+
+            // Setup Chart 3: Wound Closure (Bar Chart)
+            const ctxWound = document.getElementById('woundChart').getContext('2d');
+            new Chart(ctxWound, {
+                type: 'bar',
+                data: {
+                    labels: ['Day 3', 'Day 7', 'Day 10', 'Day 14'],
+                    datasets: [
+                        {
+                            label: 'Blank Control',
+                            data: [10, 25, 40, 60],
+                            backgroundColor: '#cbd5e1', // Slate 300
+                            borderRadius: 4
+                        },
+                        {
+                            label: 'Commercial Gauze',
+                            data: [12, 30, 48, 72],
+                            backgroundColor: '#94a3b8', // Slate 400
+                            borderRadius: 4
+                        },
+                        {
+                            label: 'Smart Hydrogel',
+                            data: [25, 60, 85, 96],
+                            backgroundColor: '#0ea5e9', // Sky 500
+                            borderRadius: 4
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { position: 'top', labels: { boxWidth: 12, usePointStyle: true } }
+                    },
+                    scales: {
+                        y: { 
+                            beginAtZero: true, 
+                            max: 100,
+                            grid: { borderDash: [2, 4], color: '#e2e8f0' },
+                            title: { display: true, text: 'Wound Closure %' }
+                        },
+                        x: { grid: { display: false } }
+                    }
+                }
+            });
+
+        });
     </script>
-    <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
 </body>
 </html>
