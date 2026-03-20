@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Smart Hydrogels for Wound Healing | BSc Chemistry Project</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        .gradient-bg { background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%); }
+        .glass { background: rgba(255, 255, 255, 0.05); backdrop-filter: blur(10px); border: 1px solid rgba(255, 255, 255, 0.1); }
+    </style>
+</head>
+<body class="bg-slate-900 text-slate-200 font-sans">
+
+    <!-- Navigation -->
+    <nav class="sticky top-0 z-50 glass px-8 py-4 flex justify-between items-center">
+        <h1 class="text-xl font-bold text-cyan-400">ChemProject 2026</h1>
+        <div class="space-x-6 text-sm uppercase tracking-widest">
+            <a href="#abstract" class="hover:text-cyan-400 transition">Abstract</a>
+            <a href="#chemistry" class="hover:text-cyan-400 transition">Chemistry</a>
+            <a href="#data" class="hover:text-cyan-400 transition">Data Analysis</a>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <header class="py-20 px-8 text-center gradient-bg">
+        <h2 class="text-5xl font-extrabold text-white mb-4">Smart Hydrogels for Enhanced Wound Healing</h2>
+        <p class="text-xl text-slate-400 max-w-2xl mx-auto">An investigation into pH-responsive cross-linked polymeric networks for controlled therapeutic delivery.</p>
+        <div class="mt-8 inline-block px-4 py-2 border border-cyan-500 text-cyan-500 rounded-full">BSc Chemistry Final Semester Project</div>
+    </header>
+
+    <main class="max-w-6xl mx-auto px-8 py-12 space-y-20">
+
+        <!-- Abstract Section -->
+        <section id="abstract" class="grid md:grid-cols-2 gap-12 items-center">
+            <div>
+                <h3 class="text-3xl font-bold mb-6 text-cyan-400">Research Abstract</h3>
+                <p class="text-slate-300 leading-relaxed">
+                    Traditional bandages often fail to address the dynamic environment of chronic wounds. This project explores the synthesis of a <strong>pH-responsive Smart Hydrogel</strong> using Chitosan and Poly(vinyl alcohol) cross-linked with Glutaraldehyde. 
+                    <br><br>
+                    Because infected wounds typically exhibit an alkaline shift (pH 7.2–8.9), our "smart" network is designed to swell specifically in these conditions, triggering the release of embedded antimicrobial agents.
+                </p>
+            </div>
+            <div class="glass p-6 rounded-2xl">
+                <h4 class="text-lg font-semibold mb-4 text-white">Key Properties Evaluated:</h4>
+                <ul class="space-y-3 text-slate-400">
+                    <li class="flex items-center"><span class="w-2 h-2 bg-cyan-500 rounded-full mr-3"></span> Swelling Kinetics ($S_w$)</li>
+                    <li class="flex items-center"><span class="w-2 h-2 bg-cyan-500 rounded-full mr-3"></span> Porosity & Surface Morphology</li>
+                    <li class="flex items-center"><span class="w-2 h-2 bg-cyan-500 rounded-full mr-3"></span> Biodegradability (In-vitro)</li>
+                    <li class="flex items-center"><span class="w-2 h-2 bg-cyan-500 rounded-full mr-3"></span> Controlled Drug Release Profiles</li>
+                </ul>
+            </div>
+        </section>
+
+        <!-- Chemistry Section -->
+        <section id="chemistry" class="space-y-8">
+            <h3 class="text-3xl font-bold text-cyan-400">Chemical Synthesis & Mechanism</h3>
+            <div class="grid md:grid-cols-3 gap-6">
+                <div class="bg-slate-800 p-6 rounded-xl border-l-4 border-cyan-500">
+                    <h4 class="font-bold text-white mb-2">1. Polymer Matrix</h4>
+                    <p class="text-sm">Chitosan (Poly-β-(1→4)-2-amino-2-deoxy-D-glucose) provides biocompatibility and inherent antibacterial properties.</p>
+                </div>
+                <div class="bg-slate-800 p-6 rounded-xl border-l-4 border-cyan-500">
+                    <h4 class="font-bold text-white mb-2">2. Cross-linking</h4>
+                    <p class="text-sm">Schiff base reaction between amino groups of Chitosan and aldehyde groups of Glutaraldehyde creates the 3D network.</p>
+                </div>
+                <div class="bg-slate-800 p-6 rounded-xl border-l-4 border-cyan-500">
+                    <h4 class="font-bold text-white mb-2">3. Stimuli Response</h4>
+                    <p class="text-sm">Protonation of $-NH_2$ groups at specific pH levels causes electrostatic repulsion, expanding the gel pores.</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Data Visualization Section -->
+        <section id="data" class="space-y-12">
+            <div class="text-center">
+                <h3 class="text-3xl font-bold text-cyan-400">Experimental Results</h3>
+                <p class="text-slate-400">Interactive data representing the behavior of the synthesized hydrogel.</p>
+            </div>
+
+            <div class="grid md:grid-cols-2 gap-8">
+                <!-- Swelling Ratio Chart -->
+                <div class="glass p-6 rounded-2xl">
+                    <h4 class="text-center mb-4 font-semibold">Swelling Ratio vs. pH</h4>
+                    <canvas id="swellingChart"></canvas>
+                    <p class="text-xs text-slate-500 mt-4 text-center italic">Calculated using: $S_w = \frac{W_s - W_d}{W_d} \times 100$</p>
+                </div>
+
+                <!-- Drug Release Chart -->
+                <div class="glass p-6 rounded-2xl">
+                    <h4 class="text-center mb-4 font-semibold">Cumulative Drug Release (%)</h4>
+                    <canvas id="releaseChart"></canvas>
+                    <p class="text-xs text-slate-500 mt-4 text-center italic">Comparison: Smart Hydrogel vs. Standard Gauze</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Conclusion -->
+        <footer class="py-12 border-t border-slate-800 text-center">
+            <p class="text-slate-500">Final Year Project | Department of Chemistry</p>
+            <div class="mt-4 flex justify-center gap-4">
+                <span class="px-3 py-1 bg-slate-800 rounded text-xs">FTIR Verified</span>
+                <span class="px-3 py-1 bg-slate-800 rounded text-xs">SEM Imaged</span>
+                <span class="px-3 py-1 bg-slate-800 rounded text-xs">Non-Toxic</span>
+            </div>
+        </footer>
+    </main>
+
+    <script>
+        // Swelling Ratio Data
+        const ctx1 = document.getElementById('swellingChart').getContext('2d');
+        new Chart(ctx1, {
+            type: 'line',
+            data: {
+                labels: ['pH 3.0', 'pH 5.0', 'pH 7.0', 'pH 9.0'],
+                datasets: [{
+                    label: 'Swelling %',
+                    data: [120, 250, 680, 890],
+                    borderColor: '#22d3ee',
+                    backgroundColor: 'rgba(34, 211, 238, 0.1)',
+                    fill: true,
+                    tension: 0.4
+                }]
+            },
+            options: {
+                plugins: { legend: { display: false } },
+                scales: {
+                    y: { beginAtZero: true, grid: { color: '#334155' } },
+                    x: { grid: { display: false } }
+                }
+            }
+        });
+
+        // Drug Release Data
+        const ctx2 = document.getElementById('releaseChart').getContext('2d');
+        new Chart(ctx2, {
+            type: 'bar',
+            data: {
+                labels: ['2 hrs', '6 hrs', '12 hrs', '24 hrs', '48 hrs'],
+                datasets: [
+                    {
+                        label: 'Smart Hydrogel',
+                        data: [10, 25, 45, 70, 95],
+                        backgroundColor: '#22d3ee'
+                    },
+                    {
+                        label: 'Control (Gauze)',
+                        data: [60, 90, 100, 100, 100],
+                        backgroundColor: '#475569'
+                    }
+                ]
+            },
+            options: {
+                responsive: true,
+                scales: {
+                    y: { beginAtZero: true, grid: { color: '#334155' } },
+                    x: { grid: { display: false } }
+                }
+            }
+        });
+
+        // MathJax for LaTeX support
+        window.MathJax = {
+            tex: { inlineMath: [['$', '$'], ['\\(', '\\)']] }
+        };
+    </script>
+    <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+</body>
+</html>
